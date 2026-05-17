@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BellyLog</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e11;
+    --bg2: #16161b;
+    --bg3: #1e1e26;
+    --border: #2a2a35;
+    --text: #e8e8f0;
+    --text2: #8888a0;
+    --text3: #55556a;
+    --accent: #7c6aff;
+    --accent2: #a594ff;
+    --red: #ff5e5e;
+    --yellow: #ffcc44;
+    --green: #4ddd8e;
+    --orange: #ff8a4c;
+    --card-r: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    padding-bottom: 80px;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px 0 8px;
+    background: none; border: none; color: var(--text3); cursor: pointer;
+    font-family: inherit; font-size: 11px; gap: 4px;
+    transition: color .2s;
+  }
+  .nav-btn.active { color: var(--accent2); }
+  .nav-btn svg { width: 22px; height: 22px; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; padding: 20px 16px 0; animation: fadeIn .25s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+
+  /* ── HEADER ── */
+  .page-header { margin-bottom: 24px; }
+  .page-title { font-size: 26px; font-weight: 600; letter-spacing: -.5px; }
+  .page-sub { color: var(--text2); font-size: 13px; margin-top: 3px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--card-r);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 500; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--text3); margin-bottom: 12px;
+  }
+
+  /* ── INPUTS ── */
+  input[type=text], input[type=time], input[type=number], textarea, select {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-family: inherit;
+    font-size: 15px; padding: 12px 14px; outline: none;
+    transition: border-color .2s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: none; height: 70px; }
+  select option { background: var(--bg2); }
+  ::placeholder { color: var(--text3); }
+
+  .input-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .input-row > * { flex: 1; }
+  .input-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+  .input-group { margin-bottom: 10px; }
+
+  /* ── SLIDER ── */
+  .slider-wrap { display: flex; align-items: center; gap: 10px; }
+  input[type=range] {
+    flex: 1; -webkit-appearance: none; height: 4px;
+    background: var(--bg3); border-radius: 2px; outline: none;
+    border: none; padding: 0;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 20px; height: 20px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(124,106,255,.2);
+  }
+  .slider-val {
+    font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500;
+    color: var(--accent2); min-width: 28px; text-align: right;
+  }
+
+  /* ── SEGMENT ── */
+  .seg { display: flex; background: var(--bg3); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg-btn {
+    flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px;
+    background: none; border: none; color: var(--text2); cursor: pointer;
+    font-family: inherit; font-size: 13px; transition: all .2s;
+  }
+  .seg-btn.active { background: var(--accent); color: #fff; font-weight: 500; }
+
+  /* ── TAGS ── */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--bg3); color: var(--text2); cursor: pointer;
+    font-size: 13px; transition: all .2s; white-space: nowrap;
+  }
+  .tag.active { border-color: var(--accent); background: rgba(124,106,255,.15); color: var(--accent2); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    width: 100%; padding: 15px; border-radius: 12px; border: none;
+    font-family: inherit; font-size: 16px; font-weight: 600;
+    cursor: pointer; transition: all .15s; letter-spacing: -.2px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:active { transform: scale(.97); background: #6655ee; }
+  .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: rgba(255,94,94,.12); color: var(--red); border: 1px solid rgba(255,94,94,.25); }
+  .btn-success { background: rgba(77,221,142,.12); color: var(--green); border: 1px solid rgba(77,221,142,.25); }
+
+  /* ── BODY MAP ── */
+  .body-map-wrap { display: flex; justify-content: center; margin: 8px 0; }
+  .body-map {
+    position: relative; width: 180px; height: 220px;
+    background: var(--bg3); border-radius: 90px 90px 60px 60px;
+    border: 1px solid var(--border); cursor: crosshair; user-select: none;
+  }
+  .body-map-inner {
+    position: absolute; top: 30%; left: 20%; right: 20%; bottom: 10%;
+    border: 1px dashed var(--border); border-radius: 40%;
+  }
+  .body-map-label {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    color: var(--text3); font-size: 11px; pointer-events: none; text-align: center;
+    line-height: 1.4;
+  }
+  .pain-dot {
+    position: absolute; width: 18px; height: 18px;
+    background: var(--red); border-radius: 50%; transform: translate(-50%,-50%);
+    box-shadow: 0 0 0 4px rgba(255,94,94,.25);
+    pointer-events: none;
+    animation: pulse 1.5s ease infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 4px rgba(255,94,94,.25) }
+    50% { box-shadow: 0 0 0 8px rgba(255,94,94,.08) }
+  }
+
+  /* ── FOOD LIST ── */
+  .food-list { display: flex; flex-direction: column; gap: 8px; }
+  .food-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg3); border-radius: 10px; padding: 10px 12px;
+  }
+  .food-item-name { flex: 1; font-size: 14px; }
+  .food-item-remove {
+    background: none; border: none; color: var(--text3); cursor: pointer;
+    font-size: 18px; padding: 0 4px;
+  }
+  .food-add-row { display: flex; gap: 8px; margin-top: 8px; }
+  .food-add-row input { flex: 1; }
+  .food-add-btn {
+    padding: 12px 16px; background: var(--accent); color: #fff; border: none;
+    border-radius: 10px; cursor: pointer; font-size: 20px; font-weight: 600;
+    line-height: 1;
+  }
+
+  /* ── DASHBOARD ── */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--card-r); padding: 14px;
+  }
+  .stat-val { font-size: 28px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .stat-lbl { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .suspect-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .suspect-item:last-child { border-bottom: none; }
+  .suspect-rank {
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3);
+    min-width: 20px;
+  }
+  .suspect-name { flex: 1; font-size: 14px; font-weight: 500; }
+  .suspect-bar-wrap { width: 80px; height: 6px; background: var(--bg3); border-radius: 3px; }
+  .suspect-bar { height: 100%; border-radius: 3px; background: var(--red); }
+  .suspect-score {
+    font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2);
+    min-width: 36px; text-align: right;
+  }
+
+  .insight-item {
+    padding: 12px; background: rgba(124,106,255,.08); border: 1px solid rgba(124,106,255,.2);
+    border-radius: 10px; margin-bottom: 8px; font-size: 13px; line-height: 1.55;
+    color: var(--text2);
+  }
+  .insight-item strong { color: var(--accent2); }
+
+  /* ── CALENDAR ── */
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    margin-bottom: 16px;
+  }
+  .cal-day-name {
+    text-align: center; font-size: 10px; color: var(--text3); padding: 4px 0;
+    font-family: 'DM Mono', monospace; text-transform: uppercase;
+  }
+  .cal-day {
+    aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; font-size: 13px; font-family: 'DM Mono', monospace;
+    background: var(--bg3); border: 1px solid transparent; cursor: pointer;
+    transition: all .15s;
+  }
+  .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-day.today { border-color: var(--accent); color: var(--accent2); }
+  .cal-day.pain-high { background: rgba(255,94,94,.2); color: var(--red); border-color: rgba(255,94,94,.3); }
+  .cal-day.pain-mid { background: rgba(255,204,68,.15); color: var(--yellow); border-color: rgba(255,204,68,.25); }
+  .cal-day.pain-none { background: rgba(77,221,142,.15); color: var(--green); border-color: rgba(77,221,142,.25); }
+
+  .log-list { display: flex; flex-direction: column; gap: 8px; }
+  .log-entry {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .log-entry-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .log-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .log-time { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+  .log-entry-body { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .log-entry-actions { display: flex; gap: 6px; margin-top: 10px; }
+  .action-btn {
+    flex: 1; padding: 7px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg3); color: var(--text2); font-family: inherit;
+    font-size: 12px; cursor: pointer; transition: all .15s;
+  }
+  .action-btn.edit:active { background: rgba(124,106,255,.15); color: var(--accent2); border-color: var(--accent); }
+  .action-btn.del { color: var(--red); border-color: rgba(255,94,94,.2); background: rgba(255,94,94,.06); }
+  .action-btn.del:active { background: rgba(255,94,94,.2); }
+
+  /* confirm delete overlay */
+  .confirm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.75);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 300; opacity: 0; pointer-events: none; transition: opacity .2s; padding: 24px;
+  }
+  .confirm-overlay.open { opacity: 1; pointer-events: all; }
+  .confirm-box {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 20px;
+    padding: 24px; width: 100%; max-width: 320px;
+    transform: scale(.95); transition: transform .2s;
+  }
+  .confirm-overlay.open .confirm-box { transform: scale(1); }
+  .confirm-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+  .confirm-sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; line-height: 1.5; }
+  .confirm-btns { display: flex; gap: 8px; }
+  .confirm-btns .btn { padding: 12px; font-size: 14px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.7);
+    display: flex; align-items: flex-end; z-index: 200;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--bg2); border-radius: 24px 24px 0 0;
+    border: 1px solid var(--border); border-bottom: none;
+    width: 100%; max-height: 88dvh; overflow-y: auto;
+    padding: 20px 16px 32px;
+    transform: translateY(40px); transition: transform .25s;
+  }
+  .modal-overlay.open .modal { transform: none; }
+  .modal-handle {
+    width: 36px; height: 4px; background: var(--border);
+    border-radius: 2px; margin: 0 auto 20px;
+  }
+  .modal-title { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 100px;
+    padding: 10px 20px; font-size: 13px; color: var(--text);
+    opacity: 0; transition: all .3s; pointer-events: none; white-space: nowrap; z-index: 300;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+  .mt8 { margin-top: 8px; }
+  .mt12 { margin-top: 12px; }
+  .mt16 { margin-top: 16px; }
+  .empty-state { text-align: center; padding: 40px 0; color: var(--text3); font-size: 14px; }
+  .empty-state .emo { font-size: 36px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showScreen('dashboard')" id="nav-dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </svg>
+    Analiz
+  </button>
+  <button class="nav-btn" onclick="showScreen('log')" id="nav-log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="12" x2="15" y2="15"/>
+    </svg>
+    Kaydet
+  </button>
+  <button class="nav-btn" onclick="showScreen('calendar')" id="nav-calendar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/>
+      <line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/>
+    </svg>
+    Takvim
+  </button>
+</nav>
+
+<!-- ══════════ DASHBOARD SCREEN ══════════ -->
+<div class="screen active" id="screen-dashboard">
+  <div class="page-header">
+    <div class="page-title">BellyLog</div>
+    <div class="page-sub" id="dash-sub">Veriler yükleniyor…</div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-val" id="stat-total-meals">—</div>
+      <div class="stat-lbl">Kayıtlı Öğün</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-total-symptoms">—</div>
+      <div class="stat-lbl">Semptom Kaydı</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-avg-pain" style="color:var(--red)">—</div>
+      <div class="stat-lbl">Ort. Ağrı</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-pain-free" style="color:var(--green)">—</div>
+      <div class="stat-lbl">Ağrısız Gün</div>
+    </div>
+  </div>
+
+  <!-- Suspects -->
+  <div class="card">
+    <div class="card-title">En Şüpheli Gıdalar</div>
+    <div id="suspects-list">
+      <div class="empty-state"><div class="emo">🔍</div>Henüz yeterli veri yok</div>
+    </div>
+  </div>
+
+  <!-- Insights -->
+  <div class="card">
+    <div class="card-title">Yapay Zeka İçgörüleri</div>
+    <div id="insights-list">
+      <div class="empty-state"><div class="emo">💡</div>Veri girdikçe içgörüler oluşacak</div>
+    </div>
+  </div>
+
+  <!-- Recent log -->
+  <div class="card">
+    <div class="card-title">Son Kayıtlar</div>
+    <div class="log-list" id="recent-log"></div>
+  </div>
+</div>
+
+<!-- ══════════ LOG SCREEN ══════════ -->
+<div class="screen" id="screen-log">
+  <div class="page-header">
+    <div class="page-title">Kaydet</div>
+    <div class="page-sub">Öğün veya semptom ekle</div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:16px">
+    <button class="btn btn-secondary" onclick="openMealModal()" style="flex:1;padding:14px;font-size:14px">
+      🍽 Öğün Ekle
+    </button>
+    <button class="btn btn-secondary" onclick="openSymptomModal()" style="flex:1;padding:14px;font-size:14px">
+      😣 Semptom Ekle
+    </button>
+  </div>
+  <button class="btn btn-success" onclick="logNoPainDay()" style="margin-bottom:16px">
+    ✅ Bugün hiç ağrımadı
+  </button>
+
+  <div class="card">
+    <div class="card-title">Bugünkü Kayıtlar</div>
+    <div class="log-list" id="today-log">
+      <div class="empty-state"><div class="emo">📋</div>Henüz kayıt yok</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CALENDAR SCREEN ══════════ -->
+<div class="screen" id="screen-calendar">
+  <div class="page-header">
+    <div class="page-title">Takvim</div>
+    <div class="page-sub" id="cal-month-label"></div>
+  </div>
+  <div class="cal-grid" id="cal-grid"></div>
+  <div class="card" id="cal-detail-card" style="display:none">
+    <div class="card-title" id="cal-detail-title">Seçili Gün</div>
+    <div id="cal-detail-content"></div>
+  </div>
+</div>
+
+<!-- ══════════ MEAL MODAL ══════════ -->
+<div class="modal-overlay" id="meal-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🍽 Öğün Ekle</div>
+
+    <div class="input-group">
+      <div class="input-label">Öğün Tipi</div>
+      <div class="seg" id="meal-type-seg">
+        <button class="seg-btn active" data-val="Kahvaltı" onclick="selectSeg('meal-type-seg',this)">Kahvaltı</button>
+        <button class="seg-btn" data-val="Öğle" onclick="selectSeg('meal-type-seg',this)">Öğle</button>
+        <button class="seg-btn" data-val="Akşam" onclick="selectSeg('meal-type-seg',this)">Akşam</button>
+        <button class="seg-btn" data-val="Ara" onclick="selectSeg('meal-type-seg',this)">Ara</button>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Saat</div>
+      <input type="time" id="meal-time" />
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Yediklerim</div>
+      <div class="food-list" id="food-list"></div>
+      <div class="food-add-row">
+        <input type="text" id="food-input" placeholder="Gıda adı (ör: yoğurt, ekmek…)" onkeydown="if(event.key==='Enter')addFood()" />
+        <button class="food-add-btn" onclick="addFood()">+</button>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Not (opsiyonel)</div>
+      <textarea id="meal-note" placeholder="Miktar, hazırlama şekli vb…"></textarea>
+    </div>
+
+    <button class="btn btn-primary mt12" onclick="saveMeal()">Kaydet</button>
+    <button class="btn btn-secondary mt8" onclick="closeModal('meal-modal')">İptal</button>
+  </div>
+</div>
+
+<!-- ══════════ SYMPTOM MODAL ══════════ -->
+<div class="modal-overlay" id="symptom-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">😣 Semptom Ekle</div>
+
+    <div class="input-group">
+      <div class="input-label">Saat</div>
+      <input type="time" id="symptom-time" />
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Ağrı Şiddeti — <span id="pain-lbl">5</span>/10</div>
+      <div class="slider-wrap">
+        <input type="range" min="1" max="10" value="5" id="pain-slider"
+          oninput="document.getElementById('pain-lbl').textContent=this.value" />
+        <div class="slider-val" id="pain-display">5</div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Şişkinlik — <span id="bloat-lbl">5</span>/10</div>
+      <div class="slider-wrap">
+        <input type="range" min="1" max="10" value="5" id="bloat-slider"
+          oninput="document.getElementById('bloat-lbl').textContent=this.value" />
+        <div class="slider-val" id="bloat-display">5</div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Ağrı Bölgesi (haritaya dokun)</div>
+      <div class="body-map-wrap">
+        <div class="body-map" id="body-map" onclick="markPain(event)">
+          <div class="body-map-inner"></div>
+          <div class="body-map-label" id="body-map-label">Karın bölgesine<br>dokun</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Durum Etiketleri</div>
+      <div class="tags" id="symptom-tags">
+        <div class="tag" onclick="toggleTag(this)">Gece uyandırdı</div>
+        <div class="tag" onclick="toggleTag(this)">Kıvrandırdı</div>
+        <div class="tag" onclick="toggleTag(this)">Hafif sızı</div>
+        <div class="tag" onclick="toggleTag(this)">Yanma</div>
+        <div class="tag" onclick="toggleTag(this)">Bulantı</div>
+        <div class="tag" onclick="toggleTag(this)">Gaz</div>
+        <div class="tag" onclick="toggleTag(this)">İştahsızlık</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="card-title" style="margin-bottom:10px">Çevresel Faktörler</div>
+
+    <div class="input-group">
+      <div class="input-label">Stres Seviyesi</div>
+      <div class="seg" id="stress-seg">
+        <button class="seg-btn active" data-val="low" onclick="selectSeg('stress-seg',this)">Düşük</button>
+        <button class="seg-btn" data-val="medium" onclick="selectSeg('stress-seg',this)">Orta</button>
+        <button class="seg-btn" data-val="high" onclick="selectSeg('stress-seg',this)">Yüksek</button>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Uyku Kalitesi</div>
+      <div class="seg" id="sleep-seg">
+        <button class="seg-btn active" data-val="sufficient" onclick="selectSeg('sleep-seg',this)">Yeterli</button>
+        <button class="seg-btn" data-val="insufficient" onclick="selectSeg('sleep-seg',this)">Yetersiz</button>
+        <button class="seg-btn" data-val="interrupted" onclick="selectSeg('sleep-seg',this)">Kesintili</button>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Su Tüketimi (ml)</div>
+      <input type="number" id="water-input" placeholder="ör: 1500" min="0" max="5000" />
+    </div>
+
+    <button class="btn btn-primary mt12" onclick="saveSymptom()">Kaydet</button>
+    <button class="btn btn-secondary mt8" onclick="closeModal('symptom-modal')">İptal</button>
+  </div>
+</div>
+
+<!-- ══════════ CONFIRM DELETE ══════════ -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-title">Kaydı sil</div>
+    <div class="confirm-sub" id="confirm-sub">Bu kayıt kalıcı olarak silinecek.</div>
+    <div class="confirm-btns">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Vazgeç</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Sil</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ EDIT MEAL MODAL ══════════ -->
+<div class="modal-overlay" id="edit-meal-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">✏️ Öğünü Düzenle</div>
+    <div class="input-group">
+      <div class="input-label">Öğün Tipi</div>
+      <div class="seg" id="edit-meal-type-seg">
+        <button class="seg-btn active" data-val="Kahvaltı" onclick="selectSeg('edit-meal-type-seg',this)">Kahvaltı</button>
+        <button class="seg-btn" data-val="Öğle" onclick="selectSeg('edit-meal-type-seg',this)">Öğle</button>
+        <button class="seg-btn" data-val="Akşam" onclick="selectSeg('edit-meal-type-seg',this)">Akşam</button>
+        <button class="seg-btn" data-val="Ara" onclick="selectSeg('edit-meal-type-seg',this)">Ara</button>
+      </div>
+    </div>
+    <div class="input-group">
+      <div class="input-label">Saat</div>
+      <input type="time" id="edit-meal-time" />
+    </div>
+    <div class="input-group">
+      <div class="input-label">Yediklerim</div>
+      <div class="food-list" id="edit-food-list"></div>
+      <div class="food-add-row">
+        <input type="text" id="edit-food-input" placeholder="Gıda ekle…" onkeydown="if(event.key==='Enter')addEditFood()" />
+        <button class="food-add-btn" onclick="addEditFood()">+</button>
+      </div>
+    </div>
+    <div class="input-group">
+      <div class="input-label">Not</div>
+      <textarea id="edit-meal-note" placeholder="Miktar, hazırlama şekli vb…"></textarea>
+    </div>
+    <button class="btn btn-primary mt12" onclick="saveEditMeal()">Güncelle</button>
+    <button class="btn btn-secondary mt8" onclick="closeModal('edit-meal-modal')">İptal</button>
+  </div>
+</div>
+
+<!-- ══════════ EDIT SYMPTOM MODAL ══════════ -->
+<div class="modal-overlay" id="edit-symptom-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">✏️ Semptomu Düzenle</div>
+    <div class="input-group">
+      <div class="input-label">Saat</div>
+      <input type="time" id="edit-symptom-time" />
+    </div>
+    <div class="input-group">
+      <div class="input-label">Ağrı Şiddeti — <span id="edit-pain-lbl">5</span>/10</div>
+      <div class="slider-wrap">
+        <input type="range" min="1" max="10" value="5" id="edit-pain-slider"
+          oninput="document.getElementById('edit-pain-lbl').textContent=this.value;document.getElementById('edit-pain-display').textContent=this.value" />
+        <div class="slider-val" id="edit-pain-display">5</div>
+      </div>
+    </div>
+    <div class="input-group">
+      <div class="input-label">Şişkinlik — <span id="edit-bloat-lbl">5</span>/10</div>
+      <div class="slider-wrap">
+        <input type="range" min="1" max="10" value="5" id="edit-bloat-slider"
+          oninput="document.getElementById('edit-bloat-lbl').textContent=this.value;document.getElementById('edit-bloat-display').textContent=this.value" />
+        <div class="slider-val" id="edit-bloat-display">5</div>
+      </div>
+    </div>
+    <div class="input-group">
+      <div class="input-label">Durum Etiketleri</div>
+      <div class="tags" id="edit-symptom-tags">
+        <div class="tag" onclick="toggleTag(this)">Gece uyandırdı</div>
+        <div class="tag" onclick="toggleTag(this)">Kıvrandırdı</div>
+        <div class="tag" onclick="toggleTag(this)">Hafif sızı</div>
+        <div class="tag" onclick="toggleTag(this)">Yanma</div>
+        <div class="tag" onclick="toggleTag(this)">Bulantı</div>
+        <div class="tag" onclick="toggleTag(this)">Gaz</div>
+        <div class="tag" onclick="toggleTag(this)">İştahsızlık</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="card-title" style="margin-bottom:10px">Çevresel Faktörler</div>
+    <div class="input-group">
+      <div class="input-label">Stres Seviyesi</div>
+      <div class="seg" id="edit-stress-seg">
+        <button class="seg-btn active" data-val="low" onclick="selectSeg('edit-stress-seg',this)">Düşük</button>
+        <button class="seg-btn" data-val="medium" onclick="selectSeg('edit-stress-seg',this)">Orta</button>
+        <button class="seg-btn" data-val="high" onclick="selectSeg('edit-stress-seg',this)">Yüksek</button>
+      </div>
+    </div>
+    <div class="input-group">
+      <div class="input-label">Uyku Kalitesi</div>
+      <div class="seg" id="edit-sleep-seg">
+        <button class="seg-btn active" data-val="sufficient" onclick="selectSeg('edit-sleep-seg',this)">Yeterli</button>
+        <button class="seg-btn" data-val="insufficient" onclick="selectSeg('edit-sleep-seg',this)">Yetersiz</button>
+        <button class="seg-btn" data-val="interrupted" onclick="selectSeg('edit-sleep-seg',this)">Kesintili</button>
+      </div>
+    </div>
+    <div class="input-group">
+      <div class="input-label">Su Tüketimi (ml)</div>
+      <input type="number" id="edit-water-input" placeholder="ör: 1500" min="0" max="5000" />
+    </div>
+    <button class="btn btn-primary mt12" onclick="saveEditSymptom()">Güncelle</button>
+    <button class="btn btn-secondary mt8" onclick="closeModal('edit-symptom-modal')">İptal</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+let DB = {
+  meals: [],      // {id, date, time, type, foods:[str], note}
+  symptoms: []    // {id, date, time, painScore, bloatScore, region:{x%,y%}, tags:[], stress, sleep, water, noPain}
+};
+
+function loadDB() {
+  const saved = localStorage.getItem('midtakip_v1');
+  if (saved) DB = JSON.parse(saved);
+}
+function saveDB() {
+  localStorage.setItem('midtakip_v1', JSON.stringify(DB));
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function today() { return new Date().toISOString().slice(0,10); }
+function nowTime() {
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+// ─── NAV ─────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'calendar') renderCalendar();
+  if (id === 'log') renderTodayLog();
+}
+
+// ─── MODAL ───────────────────────────────────────────────
+function openMealModal() {
+  document.getElementById('meal-time').value = nowTime();
+  document.getElementById('food-list').innerHTML = '';
+  document.getElementById('food-input').value = '';
+  document.getElementById('meal-note').value = '';
+  resetSeg('meal-type-seg');
+  document.getElementById('meal-modal').classList.add('open');
+}
+function openSymptomModal() {
+  document.getElementById('symptom-time').value = nowTime();
+  document.getElementById('pain-slider').value = 5;
+  document.getElementById('pain-lbl').textContent = 5;
+  document.getElementById('bloat-slider').value = 5;
+  document.getElementById('bloat-lbl').textContent = 5;
+  document.getElementById('water-input').value = '';
+  document.getElementById('body-map-label').style.display = '';
+  document.querySelectorAll('#body-map .pain-dot').forEach(d => d.remove());
+  document.querySelectorAll('#symptom-tags .tag').forEach(t => t.classList.remove('active'));
+  resetSeg('stress-seg'); resetSeg('sleep-seg');
+  window._painRegion = null;
+  document.getElementById('symptom-modal').classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target === o) o.classList.remove('open'); });
+});
+
+// ─── SEG / TAG ────────────────────────────────────────────
+function selectSeg(segId, btn) {
+  document.querySelectorAll('#' + segId + ' .seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function resetSeg(segId) {
+  const btns = document.querySelectorAll('#' + segId + ' .seg-btn');
+  btns.forEach((b,i) => b.classList.toggle('active', i===0));
+}
+function getSegVal(segId) {
+  return document.querySelector('#' + segId + ' .seg-btn.active')?.dataset.val || '';
+}
+function toggleTag(el) { el.classList.toggle('active'); }
+
+// ─── FOOD ─────────────────────────────────────────────────
+let tempFoods = [];
+function addFood() {
+  const inp = document.getElementById('food-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  tempFoods.push(val);
+  renderFoodList();
+  inp.value = '';
+  inp.focus();
+}
+function removeFood(i) {
+  tempFoods.splice(i,1);
+  renderFoodList();
+}
+function renderFoodList() {
+  const el = document.getElementById('food-list');
+  el.innerHTML = tempFoods.map((f,i) => `
+    <div class="food-item">
+      <span class="food-item-name">${f}</span>
+      <button class="food-item-remove" onclick="removeFood(${i})">×</button>
+    </div>`).join('');
+}
+
+// ─── BODY MAP ─────────────────────────────────────────────
+function markPain(e) {
+  const map = document.getElementById('body-map');
+  const rect = map.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+  const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+  window._painRegion = {x, y};
+  document.querySelectorAll('#body-map .pain-dot').forEach(d => d.remove());
+  document.getElementById('body-map-label').style.display = 'none';
+  const dot = document.createElement('div');
+  dot.className = 'pain-dot';
+  dot.style.left = x + '%'; dot.style.top = y + '%';
+  map.appendChild(dot);
+}
+
+// ─── SAVE MEAL ────────────────────────────────────────────
+function saveMeal() {
+  const foods = [...tempFoods];
+  const extra = document.getElementById('food-input').value.trim();
+  if (extra) foods.push(extra);
+  if (!foods.length) { showToast('En az bir gıda ekle'); return; }
+
+  DB.meals.push({
+    id: uid(), date: today(),
+    time: document.getElementById('meal-time').value,
+    type: getSegVal('meal-type-seg'),
+    foods, note: document.getElementById('meal-note').value.trim()
+  });
+  saveDB(); tempFoods = [];
+  closeModal('meal-modal');
+  renderTodayLog();
+  computeSuspects();
+  showToast('Öğün kaydedildi ✓');
+}
+
+// ─── SAVE SYMPTOM ─────────────────────────────────────────
+function saveSymptom() {
+  const tags = [...document.querySelectorAll('#symptom-tags .tag.active')].map(t => t.textContent);
+  DB.symptoms.push({
+    id: uid(), date: today(),
+    time: document.getElementById('symptom-time').value,
+    painScore: +document.getElementById('pain-slider').value,
+    bloatScore: +document.getElementById('bloat-slider').value,
+    region: window._painRegion || null,
+    tags, noPain: false,
+    stress: getSegVal('stress-seg'),
+    sleep: getSegVal('sleep-seg'),
+    water: +document.getElementById('water-input').value || null
+  });
+  saveDB();
+  closeModal('symptom-modal');
+  renderTodayLog();
+  computeSuspects();
+  showToast('Semptom kaydedildi ✓');
+}
+
+// ─── NO PAIN DAY ──────────────────────────────────────────
+function logNoPainDay() {
+  const exists = DB.symptoms.find(s => s.date === today() && s.noPain);
+  if (exists) { showToast('Zaten kayıtlı'); return; }
+  DB.symptoms.push({
+    id: uid(), date: today(), time: nowTime(),
+    painScore: 0, bloatScore: 0, region: null, tags: [], noPain: true,
+    stress: 'low', sleep: 'sufficient', water: null
+  });
+  saveDB(); renderTodayLog(); computeSuspects();
+  showToast('Harika! Ağrısız gün kaydedildi ✅');
+}
+
+// ─── ALGORITHM: SUSPECT SCORING ───────────────────────────
+function computeSuspects() {
+  const scores = {}; // foodName -> {score, count}
+  const now = Date.now();
+
+  DB.symptoms.filter(s => !s.noPain && s.painScore > 0).forEach(sym => {
+    const symDt = parseDT(sym.date, sym.time);
+    // find meals in last 12h before symptom
+    DB.meals.forEach(meal => {
+      const mealDt = parseDT(meal.date, meal.time);
+      const diffH = (symDt - mealDt) / 3600000;
+      if (diffH < 0 || diffH > 12) return;
+      // weight: closer in time = higher (max 1 at 0h, min ~0.05 at 12h)
+      const timeWeight = Math.exp(-diffH / 4);
+      const painWeight = sym.painScore / 10;
+      const w = timeWeight * painWeight;
+      meal.foods.forEach(f => {
+        const key = f.trim().toLowerCase();
+        if (!scores[key]) scores[key] = { score: 0, count: 0 };
+        scores[key].score += w;
+        scores[key].count += 1;
+      });
+    });
+  });
+
+  // store back
+  DB.suspectScores = Object.entries(scores)
+    .map(([name, d]) => ({ name, score: d.score, count: d.count }))
+    .sort((a,b) => b.score - a.score);
+  saveDB();
+}
+
+function parseDT(dateStr, timeStr) {
+  return new Date(dateStr + 'T' + (timeStr || '00:00') + ':00').getTime();
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────
+function renderDashboard() {
+  computeSuspects();
+  const meals = DB.meals;
+  const syms = DB.symptoms;
+  const painDays = [...new Set(syms.filter(s=>s.painScore>0).map(s=>s.date))];
+  const noPainDays = [...new Set(syms.filter(s=>s.noPain).map(s=>s.date))];
+  const avgPain = syms.filter(s=>s.painScore>0).reduce((a,s,_,arr)=>a+s.painScore/arr.length,0);
+
+  document.getElementById('stat-total-meals').textContent = meals.length;
+  document.getElementById('stat-total-symptoms').textContent = syms.filter(s=>!s.noPain).length;
+  document.getElementById('stat-avg-pain').textContent = avgPain ? avgPain.toFixed(1) : '—';
+  document.getElementById('stat-pain-free').textContent = noPainDays.length;
+  document.getElementById('dash-sub').textContent = `Son güncelleme: ${nowTime()}`;
+
+  // suspects
+  const suspects = (DB.suspectScores || []).slice(0,5);
+  const sl = document.getElementById('suspects-list');
+  if (!suspects.length) {
+    sl.innerHTML = '<div class="empty-state"><div class="emo">🔍</div>Henüz yeterli veri yok</div>';
+  } else {
+    const maxScore = suspects[0].score;
+    sl.innerHTML = suspects.map((s,i) => `
+      <div class="suspect-item">
+        <div class="suspect-rank">#${i+1}</div>
+        <div class="suspect-name">${capitalize(s.name)}</div>
+        <div class="suspect-bar-wrap">
+          <div class="suspect-bar" style="width:${(s.score/maxScore*100).toFixed(0)}%"></div>
+        </div>
+        <div class="suspect-score">${(s.score*100).toFixed(0)}p</div>
+      </div>`).join('');
+  }
+
+  // insights
+  const insights = generateInsights();
+  const il = document.getElementById('insights-list');
+  if (!insights.length) {
+    il.innerHTML = '<div class="empty-state"><div class="emo">💡</div>Veri girdikçe içgörüler oluşacak</div>';
+  } else {
+    il.innerHTML = insights.map(ins => `<div class="insight-item">${ins}</div>`).join('');
+  }
+
+  // recent log
+  const all = [...DB.meals.map(m=>({...m,kind:'meal'})), ...DB.symptoms.map(s=>({...s,kind:'sym'}))]
+    .sort((a,b) => parseDT(b.date,b.time) - parseDT(a.date,a.time)).slice(0,6);
+  const rl = document.getElementById('recent-log');
+  rl.innerHTML = all.length ? all.map(renderLogEntry).join('') : '<div class="empty-state"><div class="emo">📋</div>Henüz kayıt yok</div>';
+}
+
+function generateInsights() {
+  const ins = [];
+  const syms = DB.symptoms.filter(s=>!s.noPain && s.painScore>0);
+  if (syms.length < 2) return ins;
+
+  // stress insight
+  const highStress = syms.filter(s=>s.stress==='high');
+  if (highStress.length >= 2) {
+    const avgPain = highStress.reduce((a,s,_,arr)=>a+s.painScore/arr.length,0);
+    ins.push(`<strong>Stres:</strong> Yüksek stres yaşadığın ${highStress.length} durumda ortalama ağrın <strong>${avgPain.toFixed(1)}/10</strong> oldu.`);
+  }
+
+  // sleep insight
+  const badSleep = syms.filter(s=>s.sleep!=='sufficient');
+  if (badSleep.length >= 2) {
+    ins.push(`<strong>Uyku:</strong> Uyku kalitesinin düşük olduğu ${badSleep.length} gün ağrı kaydedildi.`);
+  }
+
+  // night wake
+  const nightWake = syms.filter(s=>s.tags && s.tags.includes('Gece uyandırdı'));
+  if (nightWake.length >= 1) {
+    ins.push(`<strong>Gece Uyanmaları:</strong> ${nightWake.length} kez gece uykudan uyanan bir ağrı yaşadın.`);
+  }
+
+  // top food + stress
+  const suspects = DB.suspectScores || [];
+  if (suspects.length && highStress.length >= 1) {
+    ins.push(`<strong>${capitalize(suspects[0].name)}</strong> en çok ağrıyla ilişkilendirilen gıda — özellikle stresli günlerde dikkatli ol.`);
+  }
+
+  return ins;
+}
+
+// ─── TODAY LOG ────────────────────────────────────────────
+function renderTodayLog() {
+  const t = today();
+  const todayMeals = DB.meals.filter(m=>m.date===t).map(m=>({...m,kind:'meal'}));
+  const todaySyms = DB.symptoms.filter(s=>s.date===t).map(s=>({...s,kind:'sym'}));
+  const all = [...todayMeals,...todaySyms].sort((a,b)=>a.time.localeCompare(b.time));
+  const el = document.getElementById('today-log');
+  el.innerHTML = all.length ? all.map(renderLogEntry).join('') : '<div class="empty-state"><div class="emo">📋</div>Henüz kayıt yok</div>';
+}
+
+function renderLogEntry(entry) {
+  if (entry.kind === 'meal') {
+    const label = `${entry.type} · ${entry.foods.slice(0,2).join(', ')}`;
+    return `<div class="log-entry">
+      <div class="log-entry-header">
+        <div class="log-dot" style="background:var(--accent)"></div>
+        <div style="font-size:13px;font-weight:500">${entry.type} Öğünü</div>
+        <div class="log-time" style="margin-left:auto">${entry.time} · ${entry.date.slice(5)}</div>
+      </div>
+      <div class="log-entry-body">${entry.foods.join(', ')}</div>
+      <div class="log-entry-actions">
+        <button class="action-btn edit" onclick="openEditMeal('${entry.id}')">✏️ Düzenle</button>
+        <button class="action-btn del" onclick="askDelete('meal','${entry.id}','${label.replace(/'/g,"\\'")}')">🗑 Sil</button>
+      </div>
+    </div>`;
+  } else if (entry.noPain) {
+    return `<div class="log-entry">
+      <div class="log-entry-header">
+        <div class="log-dot" style="background:var(--green)"></div>
+        <div style="font-size:13px;font-weight:500">Ağrısız Gün ✅</div>
+        <div class="log-time" style="margin-left:auto">${entry.time} · ${entry.date.slice(5)}</div>
+      </div>
+      <div class="log-entry-actions">
+        <button class="action-btn del" style="flex:none;width:auto;padding:7px 14px" onclick="askDelete('symptom','${entry.id}','Ağrısız gün kaydı')">🗑 Sil</button>
+      </div>
+    </div>`;
+  } else {
+    const col = entry.painScore >= 7 ? 'var(--red)' : entry.painScore >= 4 ? 'var(--yellow)' : 'var(--green)';
+    return `<div class="log-entry">
+      <div class="log-entry-header">
+        <div class="log-dot" style="background:${col}"></div>
+        <div style="font-size:13px;font-weight:500">Ağrı ${entry.painScore}/10</div>
+        <div class="log-time" style="margin-left:auto">${entry.time} · ${entry.date.slice(5)}</div>
+      </div>
+      <div class="log-entry-body">Şişkinlik: ${entry.bloatScore}/10${entry.tags?.length ? ' · ' + entry.tags.join(', ') : ''}</div>
+      <div class="log-entry-actions">
+        <button class="action-btn edit" onclick="openEditSymptom('${entry.id}')">✏️ Düzenle</button>
+        <button class="action-btn del" onclick="askDelete('symptom','${entry.id}','Ağrı ${entry.painScore}/10 kaydı')">🗑 Sil</button>
+      </div>
+    </div>`;
+  }
+}
+
+// ─── CALENDAR ─────────────────────────────────────────────
+function renderCalendar() {
+  const now = new Date();
+  const year = now.getFullYear(), month = now.getMonth();
+  const label = now.toLocaleDateString('tr-TR', {month:'long', year:'numeric'});
+  document.getElementById('cal-month-label').textContent = label;
+
+  const firstDay = new Date(year, month, 1).getDay(); // 0=Sun
+  const days = new Date(year, month+1, 0).getDate();
+  const adjusted = (firstDay + 6) % 7; // Mon-start
+
+  // build day status map
+  const statusMap = {};
+  DB.symptoms.forEach(s => {
+    if (s.noPain) { if (!statusMap[s.date]) statusMap[s.date] = 'none'; return; }
+    const prev = statusMap[s.date];
+    const level = s.painScore >= 7 ? 'high' : s.painScore >= 4 ? 'mid' : 'none';
+    const order = {high:3,mid:2,none:1};
+    if (!prev || order[level] > order[prev]) statusMap[s.date] = level;
+  });
+
+  const grid = document.getElementById('cal-grid');
+  const dayNames = ['Pt','Sa','Ça','Pe','Cu','Ct','Pz'];
+  grid.innerHTML = dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join('') +
+    Array(adjusted).fill('<div class="cal-day empty"></div>').join('') +
+    Array.from({length:days},(_,i)=>{
+      const d = i+1;
+      const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const status = statusMap[dateStr] || '';
+      const isToday = dateStr === today();
+      const cls = ['cal-day', isToday?'today':'', status?'pain-'+status:''].filter(Boolean).join(' ');
+      return `<div class="${cls}" onclick="showCalDay('${dateStr}')">${d}</div>`;
+    }).join('');
+}
+
+function showCalDay(dateStr) {
+  const meals = DB.meals.filter(m=>m.date===dateStr);
+  const syms = DB.symptoms.filter(s=>s.date===dateStr);
+  if (!meals.length && !syms.length) return;
+
+  const card = document.getElementById('cal-detail-card');
+  card.style.display = '';
+  document.getElementById('cal-detail-title').textContent =
+    new Date(dateStr+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+
+  let html = '';
+  meals.forEach(m => {
+    html += `<div class="log-entry" style="margin-bottom:8px">
+      <div class="log-entry-header">
+        <div class="log-dot" style="background:var(--accent)"></div>
+        <div style="font-size:13px;font-weight:500">${m.type} · ${m.time}</div>
+      </div>
+      <div class="log-entry-body">${m.foods.join(', ')}</div></div>`;
+  });
+  syms.forEach(s => {
+    if (s.noPain) {
+      html += `<div class="insight-item">✅ Ağrısız gün</div>`;
+    } else {
+      html += `<div class="log-entry" style="margin-bottom:8px">
+        <div class="log-entry-header">
+          <div class="log-dot" style="background:var(--red)"></div>
+          <div style="font-size:13px;font-weight:500">Ağrı ${s.painScore}/10 · ${s.time}</div>
+        </div>
+        <div class="log-entry-body">Şişkinlik: ${s.bloatScore}/10 · Stres: ${stressLabel(s.stress)} · Uyku: ${sleepLabel(s.sleep)}${s.tags?.length?'<br>'+s.tags.join(', '):''}</div></div>`;
+    }
+  });
+  document.getElementById('cal-detail-content').innerHTML = html;
+  card.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+// ─── HELPERS ──────────────────────────────────────────────
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function stressLabel(v) { return {low:'Düşük',medium:'Orta',high:'Yüksek'}[v]||v; }
+function sleepLabel(v) { return {sufficient:'Yeterli',insufficient:'Yetersiz',interrupted:'Kesintili'}[v]||v; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// sync slider display values live
+document.getElementById('pain-slider').addEventListener('input', function() {
+  document.getElementById('pain-display').textContent = this.value;
+});
+document.getElementById('bloat-slider').addEventListener('input', function() {
+  document.getElementById('bloat-display').textContent = this.value;
+});
+
+// ─── DELETE ───────────────────────────────────────────────
+let _pendingDelete = null;
+function askDelete(kind, id, label) {
+  _pendingDelete = { kind, id };
+  document.getElementById('confirm-sub').textContent = `"${label}" kalıcı olarak silinecek.`;
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  _pendingDelete = null;
+}
+function confirmDelete() {
+  if (!_pendingDelete) return;
+  const { kind, id } = _pendingDelete;
+  if (kind === 'meal') DB.meals = DB.meals.filter(m => m.id !== id);
+  else DB.symptoms = DB.symptoms.filter(s => s.id !== id);
+  saveDB(); computeSuspects(); closeConfirm();
+  renderTodayLog(); renderDashboard();
+  showToast('Kayıt silindi');
+}
+document.getElementById('confirm-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('confirm-overlay')) closeConfirm();
+});
+
+// ─── EDIT MEAL ─────────────────────────────────────────────
+let _editMealId = null, tempEditFoods = [];
+function openEditMeal(id) {
+  const m = DB.meals.find(x => x.id === id);
+  if (!m) return;
+  _editMealId = id;
+  tempEditFoods = [...m.foods];
+  document.getElementById('edit-meal-time').value = m.time;
+  document.getElementById('edit-meal-note').value = m.note || '';
+  // set seg
+  document.querySelectorAll('#edit-meal-type-seg .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === m.type);
+  });
+  renderEditFoodList();
+  document.getElementById('edit-meal-modal').classList.add('open');
+}
+function addEditFood() {
+  const inp = document.getElementById('edit-food-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  tempEditFoods.push(val); renderEditFoodList(); inp.value = ''; inp.focus();
+}
+function removeEditFood(i) { tempEditFoods.splice(i,1); renderEditFoodList(); }
+function renderEditFoodList() {
+  document.getElementById('edit-food-list').innerHTML = tempEditFoods.map((f,i) => `
+    <div class="food-item">
+      <span class="food-item-name">${f}</span>
+      <button class="food-item-remove" onclick="removeEditFood(${i})">×</button>
+    </div>`).join('');
+}
+function saveEditMeal() {
+  const extra = document.getElementById('edit-food-input').value.trim();
+  if (extra) tempEditFoods.push(extra);
+  if (!tempEditFoods.length) { showToast('En az bir gıda ekle'); return; }
+  const idx = DB.meals.findIndex(m => m.id === _editMealId);
+  if (idx === -1) return;
+  DB.meals[idx] = { ...DB.meals[idx],
+    time: document.getElementById('edit-meal-time').value,
+    type: getSegVal('edit-meal-type-seg'),
+    foods: [...tempEditFoods],
+    note: document.getElementById('edit-meal-note').value.trim()
+  };
+  saveDB(); computeSuspects();
+  closeModal('edit-meal-modal');
+  renderTodayLog(); renderDashboard();
+  showToast('Öğün güncellendi ✓');
+}
+
+// ─── EDIT SYMPTOM ──────────────────────────────────────────
+let _editSymId = null;
+function openEditSymptom(id) {
+  const s = DB.symptoms.find(x => x.id === id);
+  if (!s) return;
+  _editSymId = id;
+  document.getElementById('edit-symptom-time').value = s.time;
+  document.getElementById('edit-pain-slider').value = s.painScore;
+  document.getElementById('edit-pain-lbl').textContent = s.painScore;
+  document.getElementById('edit-pain-display').textContent = s.painScore;
+  document.getElementById('edit-bloat-slider').value = s.bloatScore;
+  document.getElementById('edit-bloat-lbl').textContent = s.bloatScore;
+  document.getElementById('edit-bloat-display').textContent = s.bloatScore;
+  document.getElementById('edit-water-input').value = s.water || '';
+  // tags
+  document.querySelectorAll('#edit-symptom-tags .tag').forEach(t => {
+    t.classList.toggle('active', (s.tags||[]).includes(t.textContent));
+  });
+  // segs
+  ['edit-stress-seg','edit-sleep-seg'].forEach(segId => {
+    const key = segId === 'edit-stress-seg' ? s.stress : s.sleep;
+    document.querySelectorAll('#'+segId+' .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === key);
+    });
+  });
+  document.getElementById('edit-symptom-modal').classList.add('open');
+}
+function saveEditSymptom() {
+  const idx = DB.symptoms.findIndex(s => s.id === _editSymId);
+  if (idx === -1) return;
+  const tags = [...document.querySelectorAll('#edit-symptom-tags .tag.active')].map(t => t.textContent);
+  DB.symptoms[idx] = { ...DB.symptoms[idx],
+    time: document.getElementById('edit-symptom-time').value,
+    painScore: +document.getElementById('edit-pain-slider').value,
+    bloatScore: +document.getElementById('edit-bloat-slider').value,
+    tags, stress: getSegVal('edit-stress-seg'),
+    sleep: getSegVal('edit-sleep-seg'),
+    water: +document.getElementById('edit-water-input').value || null
+  };
+  saveDB(); computeSuspects();
+  closeModal('edit-symptom-modal');
+  renderTodayLog(); renderDashboard();
+  showToast('Semptom güncellendi ✓');
+}
+
+// ─── INIT ──────────────────────────────────────────────────
+loadDB();
+computeSuspects();
+renderDashboard();
+renderTodayLog();
+</script>
+</body>
+</html>
